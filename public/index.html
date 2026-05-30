@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="智能食物营养识别应用，拍照识别食物并分析营养成分">
+    <meta name="theme-color" content="#FF6B35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="鲜食记">
+    <title>鲜食记 - 智能营养管家</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🥗</span>
+                <h1>鲜食记</h1>
+            </div>
+            <div class="date-display">
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- Daily Summary -->
+        <section class="daily-summary">
+            <div class="summary-card">
+                <h2>今日摄入</h2>
+                <div class="calorie-ring">
+                    <svg viewBox="0 0 200 200" class="ring-svg">
+                        <circle cx="100" cy="100" r="85" class="ring-bg"/>
+                        <circle cx="100" cy="100" r="85" class="ring-progress" id="calorieRing"/>
+                    </svg>
+                    <div class="ring-content">
+                        <span class="calorie-value" id="totalCalories">0</span>
+                        <span class="calorie-unit">千卡</span>
+                        <span class="calorie-target">/ 2000</span>
+                    </div>
+                </div>
+                <div class="macro-grid">
+                    <div class="macro-item protein">
+                        <div class="macro-bar">
+                            <div class="macro-fill" id="proteinBar"></div>
+                        </div>
+                        <span class="macro-label">蛋白质</span>
+                        <span class="macro-value" id="proteinValue">0g</span>
+                    </div>
+                    <div class="macro-item carbs">
+                        <div class="macro-bar">
+                            <div class="macro-fill" id="carbsBar"></div>
+                        </div>
+                        <span class="macro-label">碳水</span>
+                        <span class="macro-value" id="carbsValue">0g</span>
+                    </div>
+                    <div class="macro-item fat">
+                        <div class="macro-bar">
+                            <div class="macro-fill" id="fatBar"></div>
+                        </div>
+                        <span class="macro-label">脂肪</span>
+                        <span class="macro-value" id="fatValue">0g</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Camera Section -->
+        <section class="camera-section">
+            <div class="camera-card">
+                <div class="camera-preview" id="cameraPreview">
+                    <div class="camera-placeholder">
+                        <div class="camera-icon">📸</div>
+                        <p>拍摄或上传食物照片</p>
+                        <p class="camera-hint">AI 将识别食物并分析营养成分</p>
+                    </div>
+                    <img id="previewImage" class="preview-image" style="display: none;">
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                </div>
+                <div class="camera-controls">
+                    <input type="file" id="fileInput" accept="image/*" capture="environment" style="display: none;">
+                    <button class="btn-camera" id="cameraBtn">
+                        <span class="shutter-ring"></span>
+                        <span class="btn-text">拍照识别</span>
+                    </button>
+                    <button class="btn-upload" id="uploadBtn">
+                        <span>📁</span>
+                        <span>从相册选择</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Result -->
+        <section class="analysis-section" id="analysisSection" style="display: none;">
+            <div class="analysis-card">
+                <div class="analysis-header">
+                    <h3>识别结果</h3>
+                    <button class="btn-close" id="closeAnalysis">✕</button>
+                </div>
+                <div class="food-info">
+                    <div class="food-image-container">
+                        <img id="analyzedImage" class="food-image">
+                        <div class="food-badge" id="foodBadge"></div>
+                    </div>
+                    <h2 class="food-name" id="foodName"></h2>
+                    <p class="food-description" id="foodDescription"></p>
+                </div>
+                <div class="nutrition-details">
+                    <div class="nutrition-item">
+                        <span class="nutrition-icon">🔥</span>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">热量</span>
+                            <span class="nutrition-value" id="detailCalories"></span>
+                        </div>
+                    </div>
+                    <div class="nutrition-item">
+                        <span class="nutrition-icon">💪</span>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">蛋白质</span>
+                            <span class="nutrition-value" id="detailProtein"></span>
+                        </div>
+                    </div>
+                    <div class="nutrition-item">
+                        <span class="nutrition-icon">🌾</span>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">碳水化合物</span>
+                            <span class="nutrition-value" id="detailCarbs"></span>
+                        </div>
+                    </div>
+                    <div class="nutrition-item">
+                        <span class="nutrition-icon">🥑</span>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">脂肪</span>
+                            <span class="nutrition-value" id="detailFat"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-suggestion" id="mealSuggestion">
+                    <h4>💡 配餐建议</h4>
+                    <p id="suggestionText"></p>
+                </div>
+                <button class="btn-add" id="addToHistory">添加到今日记录</button>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section class="history-section">
+            <div class="section-header">
+                <h2>今日记录</h2>
+                <button class="btn-clear" id="clearHistory">清空</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state">
+                    <span class="empty-icon">🍽️</span>
+                    <p>还没有记录，开始拍照识别吧！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <p class="loading-text">AI 正在分析食物...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker registered:', registration);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Install prompt for PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // You can show a custom install button here if needed
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg width="192" height="192" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#FF8E53;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFA07A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded background -->
+  <rect width="192" height="192" rx="42" fill="url(#bgGrad)"/>
+
+  <!-- White plate circle -->
+  <circle cx="96" cy="96" r="60" fill="white" opacity="0.95"/>
+
+  <!-- Bowl shape -->
+  <path d="M 56 96 Q 56 126 96 126 Q 136 126 136 96" stroke="#FF6B35" stroke-width="8" fill="none"/>
+
+  <!-- Salad leaves -->
+  <ellipse cx="76" cy="80" rx="12" ry="14" fill="#4CAF50"/>
+  <ellipse cx="96" cy="75" rx="14" ry="16" fill="#66BB6A"/>
+  <ellipse cx="116" cy="80" rx="12" ry="14" fill="#81C784"/>
+  <ellipse cx="86" cy="68" rx="10" ry="12" fill="#8BC34A"/>
+  <ellipse cx="106" cy="68" rx="10" ry="12" fill="#9CCC65"/>
+
+  <!-- Tomato -->
+  <circle cx="96" cy="90" r="8" fill="#FF5252"/>
+</svg>
